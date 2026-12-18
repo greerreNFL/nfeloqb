@@ -2,7 +2,7 @@ name: Update QB Model
 
 on:
   repository_dispatch:
-    types: [airtable_qb_update]
+    types: [airtable_qb_update, dispatch_qbelo_run]
   schedule:
     - cron: '0 8 * 8-12,1-2 2-4'
 
@@ -57,3 +57,9 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: main
+
+      - name: report publication
+        env:
+          REPORT_URL: ${{ secrets.REPORT_URL }}
+          REPORT_TOKEN: ${{ secrets.REPORT_TOKEN }}
+        run: python workflow.py report
