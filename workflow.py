@@ -8,4 +8,5 @@ if sys.argv[1] == 'run_now':
     nfeloqb.run(force_run=True)
 
 if sys.argv[1] == 'report':
-    nfeloqb.report()
+    from nfeloqb.nfeloqb.Resources.external_client import ExternalClient
+    ExternalClient().report()

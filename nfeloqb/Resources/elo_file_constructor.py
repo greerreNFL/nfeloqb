@@ -4,10 +4,10 @@ import numpy
 class EloConstructor():
     ## this class takes in the updated model data, next weeks games, and ##
     ## the original elo file to create a new elo file in the same format ##
-    def __init__(self, games, qb_model, at_wrapper, elo, export_loc):
+    def __init__(self, games, qb_model, projected_starters, elo, export_loc):
         self.games = games.copy()
         self.qb_model = qb_model ## an updated QBModel Class object ##
-        self.at_wrapper = at_wrapper ## an updated AirtableWrapper Class object ##
+        self.projected_starters = projected_starters ## projected starters for the next unplayed week ##
         self.elo = elo ## an updated Elo Class object ##
         self.export_loc = export_loc ## location to export new file ##
         self.qb_values = pd.DataFrame(qb_model.data)
@@ -82,7 +82,9 @@ class EloConstructor():
         ## determine the next week of games ##
         unplayed = self.games[
             (pd.isnull(self.games['result']))
-        ].copy()
+        ].sort_values(
+            by=['season', 'week', 'gameday']
+        )
         ## if there are no games, b/c the season is over, stop ##
         if len(unplayed) == 0:
             return None
@@ -116,11 +118,9 @@ class EloConstructor():
     def add_starters_and_team_values(self):
         ## add starters and team values to the new games ##
         ## this also needs to handle season over season regressions ##
-        ## update starters ##
-        self.at_wrapper.pull_current_starters()
         ## convert starters to a dict ##
         starter_dict = {}
-        for index, row in self.at_wrapper.starters_df.iterrows():
+        for index, row in self.projected_starters.iterrows():
             starter_dict[row['team']] = {}
             starter_dict[row['team']]['qb_id'] = row['player_id']
             starter_dict[row['team']]['qb_name'] = row['player_display_name']

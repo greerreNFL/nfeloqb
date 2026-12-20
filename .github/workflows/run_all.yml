@@ -2,20 +2,12 @@ name: Update QB Model
 
 on:
   repository_dispatch:
-    types: [airtable_qb_update, dispatch_qbelo_run]
+    types: [dispatch_qbelo_run]
   schedule:
     - cron: '0 8 * 8-12,1-2 2-4'
 
 permissions:
   contents: write
-
-env:
-  AIRTABLE_BASE: ${{ secrets.AIRTABLE_BASE }}
-  AIRTABLE_QB_TABLE: ${{ secrets.AIRTABLE_QB_TABLE }}
-  AIRTABLE_START_TABLE: ${{ secrets.AIRTABLE_START_TABLE }}
-  AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
-  AIRTABLE_QB_FIELDS: ${{ secrets.AIRTABLE_QB_FIELDS }}
-  AIRTABLE_DROPDOWN_ID: ${{ secrets.AIRTABLE_DROPDOWN_ID }}
 
 jobs:
   build:
@@ -36,6 +28,9 @@ jobs:
           pip install -r requirements.txt
       
       - name: execute
+        env:
+          PROJECTED_STARTERS_URL: ${{ secrets.PROJECTED_STARTERS_URL }}
+          REPORT_TOKEN: ${{ secrets.REPORT_TOKEN }}
         run: python workflow.py run
 
       - name: Verify changes
